@@ -27,6 +27,9 @@ export default defineConfig(
       react: {
         version: "detect",
       },
+      tailwindcss: {
+        cssConfigPath: "./src/styles.css",
+      },
     },
 
     rules: {
