@@ -1,3 +1,5 @@
+> Historical record. Use the [current index](../../README.md) for instructions. Paths and behavior below refer to earlier versions.
+
 # UI Context
 
 2026-10-30: React pitch UI authorized by user. Activate the assessment/results and

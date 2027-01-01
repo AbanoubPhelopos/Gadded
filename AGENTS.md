@@ -1,36 +1,27 @@
-# Gadded — Agent Build Context
+# Gadded contributor instructions
 
-Gadded is a **competition proof of concept**. The current target is the Huawei ICT Competition
-2026-2027 Innovation Track entry form; do not add features the form does not describe.
-The Python package and showcase notebook from AI Empower Egypt 2026 are kept.
+1. Write all documentation, Markdown files, context, plans and decision records in clear English. Arabic is welcome in conversation. Preserve both application locales.
+2. Prefer built-in functions and standard library APIs. Reuse existing dependencies next. If a specific capability is missing, choose and install a suitable maintained library before considering a custom implementation. Explain any necessary exception and keep project-specific rules explicit.
+3. Link to the source of truth for contracts, configuration and implementation. Explain intent and constraints in prose. Include a short code example only when it teaches something a link cannot convey.
 
-## Deliverable shape
+## Start here
 
-- Core PoC: clean, owned Python modules in `backend/src/gadded/` driven end-to-end by `gadded.ipynb`.
-- Documentation: one concise PDF in `docs/`.
-- User-authorized pitch UI: React/TypeScript/Tailwind in `frontend/`, with a thin FastAPI
-  adapter in `backend/`. Accounts, saved assessments, and stored files use PostgreSQL (RDS)
-  and OBS, as the form describes. No queue or extra services.
-- Run from root with `make up`; verify with `make build`, `make test`, and `make test-render`.
+Read the [index](context/README.md), [status](context/progress-tracker.md) and [scope](context/product/scope.md). Follow the [workflow](context/rules/workflow.md). Open the relevant [feature](context/features/README.md), its code and tests before editing. Historical records are background only.
 
-## Read before implementing or making any architectural decision
+| Task | Additional reading |
+| --- | --- |
+| New behavior or architecture | [Competition](context/product/competition-requirements.md), [architecture](context/architecture/overview.md), [plans](context/plans/README.md) |
+| UI or translations | [Frontend](context/architecture/frontend.md), [conventions](context/rules/frontend.md), [design](context/rules/ui-ux.md) |
+| API or storage | [Backend](context/rules/backend.md), [HTTP](context/architecture/api-contracts.md), [contracts](context/architecture/data-contracts.md), [security](context/rules/security.md) |
+| Calculations or notebook | [Pipeline](context/architecture/assessment-pipeline.md), [assumptions](context/data/assumptions.md), [backend](context/rules/backend.md) |
+| Models, regulations or vendors | [AI](context/ai/overview.md), [evidence](context/rules/ai-and-evidence.md), [sources](context/data/research-and-sources.md) |
+| Cloud or providers | [Services](context/services/README.md), [security](context/rules/security.md) |
+| Rules or documentation | [Documentation](context/rules/documentation.md), [workflow](context/rules/workflow.md) |
 
-1. `context/project-overview.md` — product definition, users, scope
-2. `context/architecture-context.md` — notebook-first module structure, boundaries, invariants
-3. `context/data-contracts.md` — canonical Pydantic shapes
-4. `context/code-standards.md` — Python + notebook conventions
-5. `context/ai-workflow-rules.md` — build workflow, scoping, ownership, source rules
-6. `context/implementation-plan.md` — hackathon eval, 1–2 day plan, team split
-7. `context/progress-tracker.md` — current phase, decisions, open items
+## Standing constraints
 
-Update `context/progress-tracker.md` after each meaningful change. If a change alters architecture, scope, or standards, update the relevant context file first.
-
-## Non-negotiables (these drive the score)
-
-- Real ML present and explained (load-profile clustering, regulatory RAG, LLM vendor agent).
-- Every regulatory claim carries a citation; every vendor carries a source.
-- Overall feasibility status is deterministic; the LLM never decides it.
-- Financial output shows ranges (Monte Carlo), not a single payback.
-- Do not call physics (`pvlib`) or deterministic finance "ML."
-- Missing authoritative data returns `unknown`, never `clear`.
-- Every team member can explain their own module live (Phase 2 ownership check).
+- Keep the Huawei competition scope. Preserve the shared Python engine, notebook, React pitch UI and earlier PDF. Do not add services or features outside the approved scope without user direction.
+- Keep feasibility deterministic. Cite regulatory claims and source every vendor. Missing authoritative coverage yields `unknown`. Show Monte Carlo ranges. Distinguish ML from physics and finance. Each owner must be able to explain their module.
+- Isolate each user's data. Keep secrets server-side. Run offline checks by default.
+- Never run Prettier unless the user explicitly asks. Obtain explicit authorization before committing, pushing, provisioning resources or spending money.
+- Update the relevant specification before changing scope, architecture or standards. Follow the [test guide](context/rules/testing.md), synchronize links, run `make check-context` and update [progress](context/progress-tracker.md) after each meaningful change. Report checks and gaps.

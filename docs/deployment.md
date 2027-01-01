@@ -1,5 +1,7 @@
 # Deploying Gadded on Huawei Cloud
 
+[Project context](../context/README.md) · [Service verification](../context/services/huawei-cloud.md) · [Configuration](../context/services/environment.md)
+
 You create the paid resources in the Huawei Cloud console. The application needs one ECS
 server, one RDS for PostgreSQL instance, one OBS bucket, and one IAM user, all in the same region.
 Confirm the region offers all of them before you start.
@@ -40,5 +42,5 @@ Sign out, sign in again, reopen the project, and download the same report.
 - Anyone who can open the site can create an account. Close port 443 to the public when the
   demonstration is over.
 - `create_tables` adds missing tables but does not change existing ones.
-- Saved results leave the server only for MaaS (explanation) and, when company search is ticked,
-  Groq and Gemini.
+- MaaS receives selected assessment facts and citations. When company search is enabled,
+  the server sends search criteria to Groq and passes evidence to Gemini for extraction.

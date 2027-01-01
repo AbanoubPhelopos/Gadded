@@ -1,3 +1,5 @@
+> Historical record. Use the [current index](../../README.md) for instructions. Paths and behavior below refer to earlier versions.
+
 # Project Name: Gadded
 - Headline: AI-Powered Solar Decision Support for Egyptian Factories
 - Scope and Granularity: Egypt, governorates that have industrial sites and factories.

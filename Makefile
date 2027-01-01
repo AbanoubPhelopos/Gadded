@@ -1,4 +1,7 @@
-.PHONY: up down logs install api frontend build test test-render notebook
+.PHONY: up down logs install api frontend build test test-render notebook check-context
+
+check-context:
+	python scripts/check_context.py
 
 up:
 	docker compose up -d --build --wait

@@ -1,3 +1,5 @@
+> Historical record. Use the [current index](../../README.md) for instructions. Paths and behavior below refer to earlier versions.
+
 # Code Standards
 
 Scope: notebook-first Python PoC plus the user-authorized React pitch frontend.

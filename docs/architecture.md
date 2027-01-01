@@ -1,10 +1,12 @@
 # Application architecture
 
+[Project context](../context/README.md) · [Pipeline](../context/architecture/assessment-pipeline.md) · [Feature map](../context/features/README.md)
+
 Gadded has one analytical engine with two callers: the React demo over HTTP and the
 root showcase notebook. The package lives in `backend/src/gadded/`.
 
 ```text
-React pages -> frontend/lib/api -> Nginx /api proxy
+React pages -> frontend/src/lib/api -> Nginx /api proxy
                                    |
                             gadded.main:create_app
                                    |

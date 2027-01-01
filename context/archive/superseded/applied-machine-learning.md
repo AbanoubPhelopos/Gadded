@@ -1,3 +1,5 @@
+> Historical record. Use the [current index](../../README.md) for instructions. Paths and behavior below refer to earlier versions.
+
 The ML pipeline uses **two models that serve different purposes**:
 
 1. **K-Means** discovers groups of factories that have similar weekly electricity consumption patterns.

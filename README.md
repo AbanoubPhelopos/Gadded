@@ -1,11 +1,13 @@
 # Gadded · Solar intelligence for Egyptian industry
 
+[Project context](context/README.md) · [Feature map](context/features/README.md) · [Contributor rules](AGENTS.md)
+
 Gadded turns factory electricity consumption and rooftop information into a preliminary
 solar assessment: technical sizing, financial uncertainty, site screening, and a cited
 regulatory roadmap. Users sign in, save assessments, compare them, and download PDF
 reports. The React application and showcase notebook share one Python engine.
 
-Entered in the **Huawei ICT Competition 2026-2027, Innovation Track**. `gadded.ipynb` and
+The current target is the **Huawei ICT Competition 2026-2027, Innovation Track**. `gadded.ipynb` and
 `docs/gadded.pdf` come from the earlier AI Empower Egypt 2026 entry.
 
 ## Run with Docker Desktop
@@ -115,6 +117,7 @@ skip without keys. Reference data remains under `data/`.
 ## Validation
 
 ```bash
+make check-context # check documentation links, navigation and feature coverage offline
 make build        # strict TypeScript check and production frontend build
 make test         # backend unit + integration tests; provider tests skip without keys
 make test-render  # bilingual React rendering checks against running Compose

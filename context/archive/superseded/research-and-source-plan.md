@@ -1,3 +1,5 @@
+> Historical record. Use the [current index](../../README.md) for instructions. Paths and behavior below refer to earlier versions.
+
 # Research and Source Plan
 
 ## Purpose
