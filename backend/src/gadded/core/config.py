@@ -13,6 +13,7 @@ class Settings:
 
     data_dir: Path
     artifact_dir: Path
+    cookie_secure: bool = False
 
 
 def repository_root() -> Path:
@@ -30,4 +31,5 @@ def get_settings() -> Settings:
     return Settings(
         data_dir=Path(os.getenv("GADDED_DATA_DIR", str(root / "data"))).expanduser().resolve(),
         artifact_dir=Path(os.getenv("GADDED_ARTIFACT_DIR", str(root / "artifacts"))).expanduser().resolve(),
+        cookie_secure=os.getenv("GADDED_COOKIE_SECURE", "").lower() in {"1", "true"},
     )

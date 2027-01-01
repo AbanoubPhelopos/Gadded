@@ -6,27 +6,31 @@ import pytest
 pytest.importorskip("fastapi", reason="API integration tests require the backend runtime dependencies")
 from fastapi.testclient import TestClient
 
-from gadded.main import app
-
-client = TestClient(app)
+from gadded.application.assessment import run_assessment
+from gadded.contracts import AssessmentInput
 
 
 @pytest.fixture(scope="module")
-def golden() -> dict:
+def client(app_client) -> TestClient:
+    return app_client("engine@example.com")
+
+
+@pytest.fixture(scope="module")
+def golden(client: TestClient) -> dict:
     return client.get("/api/defaults").json()
 
 
 @pytest.fixture(scope="module")
-def completed(golden: dict) -> dict:
+def completed(client: TestClient, golden: dict) -> dict:
     response = client.post("/api/assessments", json={"assessment": golden})
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     return response.json()
 
 
-def test_health_and_metadata_do_not_expose_secrets() -> None:
+def test_health_and_metadata_do_not_expose_secrets(client: TestClient) -> None:
     assert client.get("/api/health").json()["status"] == "ok"
     meta = client.get("/api/metadata").json()
-    assert set(meta) == {"coverageNotice", "regulatoryAiAvailable", "discoveryAvailable"}
+    assert set(meta) == {"coverageNotice", "explanationAvailable", "discoveryAvailable"}
 
 
 def test_golden_result_and_chart_reconciliation(completed: dict) -> None:
@@ -42,11 +46,11 @@ def test_golden_result_and_chart_reconciliation(completed: dict) -> None:
     assert not completed["runLlm"]
     assert not result["vendors"]
     assert "not requested" in completed["vendorWarnings"][0]
-    assert result["runId"] in completed["reportHtml"]
+    assert "reportHtml" not in completed
 
 
 @pytest.mark.parametrize("lat,roof", [(31, 3000), (30.3203, -1), (30.3203, 30001)])
-def test_rejects_invalid_or_unsupported_scope(golden: dict, lat: float, roof: float) -> None:
+def test_rejects_invalid_or_unsupported_scope(client: TestClient, golden: dict, lat: float, roof: float) -> None:
     values = deepcopy(golden)
     values["location"]["latitude"] = lat
     values["site"]["availableRoofAreaM2"] = roof
@@ -54,7 +58,7 @@ def test_rejects_invalid_or_unsupported_scope(golden: dict, lat: float, roof: fl
 
 
 @pytest.mark.parametrize("preset,status", [("ownership", "insufficient_information"), ("protected", "high_risk"), ("large", "feasible_with_conditions")])
-def test_scenario_decisions(golden: dict, preset: str, status: str) -> None:
+def test_scenario_decisions(client: TestClient, golden: dict, preset: str, status: str) -> None:
     values = deepcopy(golden)
     if preset == "ownership":
         values["site"]["ownershipStatus"] = "unknown"
@@ -63,7 +67,7 @@ def test_scenario_decisions(golden: dict, preset: str, status: str) -> None:
     else:
         values["site"]["availableRoofAreaM2"] = 20000
     response = client.post("/api/assessments", json={"assessment": values})
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     result = response.json()["result"]
     assert result["status"] == status
     if preset == "large":
@@ -73,8 +77,6 @@ def test_scenario_decisions(golden: dict, preset: str, status: str) -> None:
 def test_report_escapes_user_content(golden: dict) -> None:
     values = deepcopy(golden)
     values["projectName"] = '<script>alert("untrusted")</script>'
-    response = client.post("/api/assessments", json={"assessment": values})
-    assert response.status_code == 200
-    html = response.json()["reportHtml"]
+    html = run_assessment(AssessmentInput.model_validate(values))["reportHtml"]
     assert "<script>" not in html
     assert "&lt;script&gt;" in html

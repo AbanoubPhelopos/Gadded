@@ -149,9 +149,8 @@ def finance_scenario(
     """Debt-financed purchase: down payment + amortizing loan.
 
     By default uses the static bank-product numbers in `assumptions.json`. Pass the
-    `financing_*`/`down_payment_pct` overrides to price a specific discovered
-    `FinancingOption` instead (e.g. one the user picked from `financing.py` search
-    results) without changing any other assumption.
+    `financing_*`/`down_payment_pct` overrides to price other loan terms without
+    changing any other assumption.
     """
     n = int(assumptions.number("analysis_period_years"))
     disc = assumptions.number("discount_rate_pct") / 100.0
