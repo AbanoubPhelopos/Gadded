@@ -1,14 +1,16 @@
 # Gadded — Agent Build Context
 
-Gadded is a **hackathon proof of concept** (AI Empower Egypt 2026, Renewable Energy Using AI).
-The graded artifact is a **Python package + one showcase notebook**, not a web product.
+Gadded is a **competition proof of concept**. The current target is the Huawei ICT Competition
+2026-2027 Innovation Track entry form; do not add features the form does not describe.
+The Python package and showcase notebook from AI Empower Egypt 2026 are kept.
 
 ## Deliverable shape
 
 - Core PoC: clean, owned Python modules in `backend/src/gadded/` driven end-to-end by `gadded.ipynb`.
 - Documentation: one concise PDF in `docs/`.
 - User-authorized pitch UI: React/TypeScript/Tailwind in `frontend/`, with a thin FastAPI
-  adapter in `backend/`. No database, queue, or auth. Retired Streamlit lives in `legacy/`.
+  adapter in `backend/`. Accounts, saved assessments, and stored files use PostgreSQL (RDS)
+  and OBS, as the form describes. No queue or extra services.
 - Run from root with `make up`; verify with `make build`, `make test`, and `make test-render`.
 
 ## Read before implementing or making any architectural decision

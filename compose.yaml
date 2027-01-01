@@ -1,19 +1,37 @@
+# Local development: PostgreSQL and a file volume stand in for RDS and OBS.
 services:
   api:
     build:
       context: .
       dockerfile: backend/Dockerfile
     environment:
+      DATABASE_URL: postgresql://gadded:gadded-local@db:5432/gadded
+      MAAS_API_KEY: ${MAAS_API_KEY:-}
+      MAAS_BASE_URL: ${MAAS_BASE_URL:-}
+      MAAS_MODEL: ${MAAS_MODEL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_REASONING_MODEL: ${GEMINI_REASONING_MODEL:-gemini-flash-latest}
       GROQ_SEARCH_MODEL: ${GROQ_SEARCH_MODEL:-groq/compound}
+    volumes:
+      - files:/home/gadded/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gadded
+      POSTGRES_PASSWORD: gadded-local
+      POSTGRES_DB: gadded
+    volumes:
+      - database:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U gadded"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 10
     restart: unless-stopped
   frontend:
     build: ./frontend
@@ -28,3 +46,6 @@ services:
       timeout: 5s
       retries: 3
     restart: unless-stopped
+volumes:
+  database:
+  files:

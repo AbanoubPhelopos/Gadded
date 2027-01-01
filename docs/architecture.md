@@ -16,8 +16,16 @@ React pages -> frontend/lib/api -> Nginx /api proxy
                          \       |          /
                          canonical contracts.py
                                    |
-                         reporting/report.py
+                         reporting/ (HTML, PDF)
+                                   |
+                     application/saved_work.py
+                         /                    \
+       persistence/database.py      persistence/storage.py
+          PostgreSQL (RDS)                 OBS
 ```
+
+`application/explanation.py` sends saved facts and citations to a model on Huawei Cloud
+MaaS. It rejects text containing numbers that are not in those facts.
 
 `application/resources.py` owns cached reference-data/model loading. `integrations/`
 owns weather/provider adapters; `discovery/` owns evidence-gated search workflows.
@@ -32,6 +40,7 @@ The notebook imports the same analytical modules directly to explain each stage.
    parent directories to locate data.
 5. Generated reports/model bundles belong in `artifacts/`, not `data/` or `src/`.
 6. Optional AI calls stay on the server and never set the deterministic status.
+7. Every saved-work query filters by the signed-in user; files are served only through the API.
 
 ## Import migration guide
 
@@ -44,7 +53,7 @@ The notebook imports the same analytical modules directly to explain each stage.
 | `gadded.finance`, `gadded.risk` | Corresponding modules under `gadded.economics` |
 | `gadded.gis` | `gadded.siting.gis` |
 | `gadded.regulatory` | `gadded.regulatory.engine` |
-| `gadded.vendors`, `gadded.financing` | Corresponding modules under `gadded.discovery` |
+| `gadded.vendors` | `gadded.discovery.vendors` |
 | `gadded.weather`, `gadded._llm` | `gadded.integrations.weather`, `gadded.integrations.llm` |
 | `gadded.feasibility` | `gadded.application.feasibility` |
 | `gadded.report` | `gadded.reporting.report` |
@@ -60,7 +69,8 @@ the previous module paths should be retrained, not loaded blindly.
 The production image installs the Python package and runs as an unprivileged user.
 The test image adds testing/notebook tools. Data paths are explicit in Docker.
 
-API paths and JSON shapes remain stable. Frontend routes, English/Arabic locales,
+`compose.prod.yaml` is the Huawei Cloud version: HTTPS in Nginx, RDS, and OBS
+([deployment guide](deployment.md)). Frontend routes, English/Arabic locales,
 feasibility decisions, citations, and financial formulas are preserved.
 Tests cover numerical behavior, HTTP integration, data-path configuration, and offline
 notebook execution. React rendering checks exercise both locales against the running API.

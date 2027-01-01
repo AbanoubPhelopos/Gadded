@@ -24,7 +24,7 @@ Database/auth conventions remain out of scope.
   orchestration in `application/`, calculations by domain, and external adapters in
   `integrations/`. Keep `contracts.py` canonical. Resolve I/O paths through `core.config`.
 - Runtime requirements are declared once in `backend/requirements/runtime.txt` and
-  consumed by `backend/pyproject.toml`; optional development/notebook/legacy tools use extras.
+  consumed by `backend/pyproject.toml`; optional development/notebook tools use extras.
 - Unit and integration tests live in `backend/tests/`; generated artifacts never go in source/data.
 
 - Python 3.12+.

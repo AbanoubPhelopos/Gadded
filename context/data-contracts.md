@@ -312,6 +312,12 @@ interface AssessmentResult {
 }
 ```
 
+## Saved work
+
+`User`, `LoginSession`, `Project`, `Assessment`, and `StoredFile` are defined in
+`persistence/database.py`. `Assessment` keeps the validated input, the full API payload, and
+the optional explanation (`en` and `ar`, each with `summary`, `constraints`, `nextSteps`).
+
 ## Error Shape
 
 ```ts

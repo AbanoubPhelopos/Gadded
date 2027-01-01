@@ -2,10 +2,11 @@
 
 Gadded turns factory electricity consumption and rooftop information into a preliminary
 solar assessment: technical sizing, financial uncertainty, site screening, and a cited
-regulatory roadmap. The React application and showcase notebook share one Python engine.
+regulatory roadmap. Users sign in, save assessments, compare them, and download PDF
+reports. The React application and showcase notebook share one Python engine.
 
-Built for **AI Empower Egypt 2026 · Renewable Energy Using AI**. The graded artifacts
-remain the Python package, `gadded.ipynb`, and `docs/gadded.pdf`.
+Entered in the **Huawei ICT Competition 2026-2027, Innovation Track**. `gadded.ipynb` and
+`docs/gadded.pdf` come from the earlier AI Empower Egypt 2026 entry.
 
 ## Run with Docker Desktop
 
@@ -13,15 +14,17 @@ remain the Python package, `gadded.ipynb`, and `docs/gadded.pdf`.
 docker compose up -d --build --wait
 ```
 
-Open **http://localhost:8080**. The committed golden-case assessment runs automatically.
-Use **Edit inputs** to configure a site, factory consumption, and financing scenario.
+Open **http://localhost:8080**. Create an account, then choose **New assessment**.
+You can type 12 monthly readings or upload a CSV with the columns `month,kwh`. Each run is
+saved with its report under **Saved projects**, where two runs can be compared.
 Choose **English (UK)** or **Arabic (Egypt)** in the header; Arabic uses RTL layout.
-Source evidence and the downloadable HTML report retain their original English language.
+Source evidence and the PDF report stay in English.
 
-**AI providers are optional and currently unconfigured.** Core calculations and cited
-rules work without keys. Add a root `.env` using `.env.example` later, then recreate
-the API container to enable optional live explanation and vendor/financing discovery.
-No provider calls occur in the default assessment.
+**AI providers are optional.** Calculations and cited rules work without keys. Copy
+`.env.example` to `.env` to enable the Arabic/English explanation (Huawei Cloud MaaS) or
+the EPC company search (Groq and Gemini). Neither runs unless the user asks for it.
+
+To deploy on Huawei Cloud, follow [docs/deployment.md](docs/deployment.md).
 
 ```bash
 docker compose ps
@@ -49,10 +52,11 @@ Gadded/
 │   │   ├── energy/              # load ML, PV, hourly matching, sizing
 │   │   ├── economics/           # finance and Monte Carlo risk
 │   │   ├── siting/              # GIS screening
-│   │   ├── regulatory/          # retrieval, cited rules, optional explanation
-│   │   ├── discovery/           # evidence-gated vendors and financing
+│   │   ├── regulatory/          # retrieval and cited rules
+│   │   ├── discovery/           # evidence-gated EPC company search
+│   │   ├── persistence/         # database tables and file storage
 │   │   ├── integrations/        # weather I/O and provider adapters
-│   │   └── reporting/           # result assembly and HTML rendering
+│   │   └── reporting/           # result assembly, HTML and PDF
 │   └── tests/
 │       ├── unit/                # formulas, rules, models, configuration
 │       └── integration/         # API, report, and offline notebook execution
@@ -67,9 +71,9 @@ Gadded/
 ├── docs/                        # graded PDF and current architecture documentation
 ├── context/                     # product decisions, contracts, standards, progress
 ├── artifacts/                   # generated reports/models; ignored by Git
-├── legacy/streamlit/            # retired UI and historical dependency snapshots
 ├── gadded.ipynb                 # graded end-to-end showcase
 ├── compose.yaml                 # local application stack
+├── compose.prod.yaml            # Huawei Cloud ECS stack
 └── Makefile                     # common development commands
 ```
 
@@ -95,8 +99,8 @@ make frontend  # Vite; proxies /api to localhost:8000
 ```
 
 `backend/requirements/runtime.txt` defines runtime dependencies. Optional extras in
-`backend/pyproject.toml` isolate `dev`, `notebook`, and `legacy` tools. Do not install
-historical dependency snapshots from `legacy/` for the active application.
+`backend/pyproject.toml` isolate `dev` and `notebook` tools. PDF reports need the Pango
+system library (already in the Docker image).
 
 ### Showcase notebook
 
@@ -137,7 +141,8 @@ check markup and locale formatting; browser visual/interaction QA is a separate 
 | Finance and uncertainty | Deterministic formulas and seeded Monte Carlo ranges |
 | Site screening | Shapely against source-labelled local GIS layers |
 | Regulatory status | Versioned deterministic rules with citations |
-| Optional explanation/discovery | Gemini explanation/extraction and Groq web search |
+| Optional explanation | Huawei Cloud MaaS model; text with numbers not in the results is rejected |
+| Optional company search | Groq web search and Gemini extraction |
 
 The LLM never decides feasibility. Missing authoritative coverage is `unknown`.
 Every displayed vendor requires source evidence. Reports render computed results;
@@ -155,8 +160,8 @@ promised return.
   the golden site). No nationwide weather or authoritative GIS coverage is implied.
 - GIS includes a labelled synthetic protected-area scenario. Load-model training is
   synthetic; regulatory excerpts include paraphrased research summaries.
-- Results are held in browser memory and reset on reload. No database, auth, or queue.
-- Reports are available as self-contained HTML and JSON; browser print can save PDF.
+- Accounts, projects, inputs, and results are stored in PostgreSQL; CSV files, snapshots, and
+  PDF reports in OBS (a Docker volume locally). Users see only their own projects.
 
 This is preliminary decision support. Confirm structural safety, grid capacity,
 regulatory requirements, installer capabilities, and financing terms with qualified

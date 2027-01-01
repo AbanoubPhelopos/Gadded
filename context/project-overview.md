@@ -6,6 +6,9 @@
 
 ## Hackathon framing
 
+2026-12-29 user-directed change: scope now follows the Huawei ICT Competition entry form.
+Where this document goes further than the form, the form wins (no bank financing search).
+
 2026-10-30 user-directed change: React + TypeScript + Tailwind replaces Streamlit
 as the primary pitch UI, using FastAPI and local Docker Compose. The Python package,
 notebook, and documentation PDF remain the graded PoC deliverables.

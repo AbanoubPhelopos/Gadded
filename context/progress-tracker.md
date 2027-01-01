@@ -1,5 +1,26 @@
 # Progress Tracker
 
+## 2027-01-01 — Demo video
+
+- Recorded the full local journey with Arabic captions and original generated music:
+  `artifacts/demo/gadded-demo-ar.mp4` (2:59, 1080p, ignored by Git).
+- Company search and the AI explanation use placeholder output and carry an on-screen
+  "simulation" label; the cloud design is labelled as not deployed. Re-record those
+  scenes, and add RDS/OBS views, after the Huawei Cloud deployment.
+
+## 2026-12-29 — Match the Huawei ICT Competition entry form
+
+- User approved: remove what the form does not describe, build what it promises, correct
+  the form on a copy. No commits, pushes, or cloud spending without the user's OK.
+- Removed: financing search, unused Google-search helper, Streamlit code, About page,
+  presets, JSON download, `context/feature-spec/`.
+- Added: accounts, saved projects and comparison, CSV upload, OBS/local file storage, PDF
+  reports, bilingual MaaS explanation, production Compose file, `docs/deployment.md`.
+- Pangu was replaced by a configurable MaaS model: no hosted Pangu API was found.
+- Not yet verified: real RDS, OBS, MaaS, and ECS. They need the user's Huawei account.
+- Open: Huawei account and region, MaaS key, instructor name on the form, and whether to
+  delete `legacy/streamlit/screenshots/` and `context/project-overview-v2.md`.
+
 ## 2026-10-31 — Repository publication
 
 - User authorized several logical commits and a push to the new repository.
