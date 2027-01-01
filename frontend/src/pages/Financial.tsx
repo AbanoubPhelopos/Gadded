@@ -1,6 +1,6 @@
 import { t } from '../state/locale'
 import { useStore } from '../state/store'
-import { Note, Panel, EvidenceList } from '../components/ui'
+import { Note, Panel } from '../components/ui'
 import { compact, human, number } from '../lib/format'
 
 export default function Financial() {
@@ -14,6 +14,5 @@ export default function Financial() {
     </Panel>
     <Panel title={t("What moves the result?")} eyebrow={t("SENSITIVITY DRIVERS")}><div className="sensitivity-list">{risk.topSensitivityDrivers.map(d => <div key={d.variable}><div><span>{human(d.variable)}</span><strong>{number(d.influence*100)}{t("%")}</strong></div><div className="progress-track"><span style={{width: `${Math.min(100,Math.abs(d.influence)*100)}%`}}/></div></div>)}</div></Panel>
     <Note>{t("Modeled nominal cash flows include O&M, tariff escalation, and panel degradation. Excludes tax, general inflation adjustment, inverter replacement, and residual value. Loan assumptions are illustrative sourced products, not a bank offer or approval.")}</Note>
-    <Panel title={t("Live financing leads")} eyebrow={t("OPTIONAL WEB DISCOVERY")}>{data.financingOptions.length ? data.financingOptions.map((f,i) => <div className="finding" key={i}><h3>{f.bankName} {t(" · ")}{f.productName}</h3><p>{f.financingRatePct}{t("% · ")}{f.termYears} {t(" years. Verify availability and eligibility with the lender.")}</p><EvidenceList evidence={f.evidence}/></div>) : <p className="muted">{data.financingWarnings.map(w => t(w)).join(' ') || t("No source-supported financing leads returned.")}</p>}</Panel>
   </div>
 }

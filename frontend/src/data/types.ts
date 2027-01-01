@@ -28,8 +28,11 @@ export interface AssessmentResponse {
   dailyEnergy: {hour: string; load: number; pv: number}[];
   candidates: {capacity_kw: number; npv_egp: number; self_consumption_ratio: number}[];
   loadModel: {modelVersion: string; archetypeId: string; confidence: string; reconciliationErrorPct: number; warnings: string[]};
-  assumptions: Assumptions; regulatoryExplanation: string | null; vendorWarnings: string[];
-  financingOptions: {bankName: string; productName: string; financingRatePct: number; termYears: number; evidence: Evidence[]}[];
-  financingWarnings: string[]; reportHtml: string;
+  assumptions: Assumptions; vendorWarnings: string[];
+  assessmentId: string; projectId: string; explanation: Explanation | null;
 }
-export interface Metadata {coverageNotice: string; regulatoryAiAvailable: boolean; discoveryAvailable: boolean}
+export interface Metadata {coverageNotice: string; explanationAvailable: boolean; discoveryAvailable: boolean}
+export interface ExplanationText {summary: string; constraints: string; nextSteps: string[]}
+export interface Explanation {en: ExplanationText; ar: ExplanationText; model: string; promptVersion: string}
+export interface RunSummary {id: string; generatedAt: string; status: string; capacityKw: number; annualGenerationKwh: number; yearOneSavingsEgp: number; npvP10Egp: number; npvP50Egp: number; npvP90Egp: number; paybackP50Years: number | null}
+export interface Project {id: string; name: string; createdAt: string; assessments: RunSummary[]}

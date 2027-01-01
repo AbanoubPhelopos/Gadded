@@ -1,12 +1,32 @@
-import { t, activeLocale } from '../state/locale'
-import { ArrowDownToLine, FileJson, FileText, ShieldCheck } from 'lucide-react'
+import { t, useLocale } from '../state/locale'
+import { ArrowDownToLine, FileText, Sparkles } from 'lucide-react'
 import { useStore } from '../state/store'
 import { Badge, Note, Panel } from '../components/ui'
-import { download } from '../lib/api'
-import { number } from '../lib/format'
+import { reportUrl } from '../lib/api'
+import { dateTime, number } from '../lib/format'
+import type { ExplanationText } from '../data/types'
+
+function Explanation({text, language}: {text: ExplanationText; language: 'en' | 'ar'}) {
+  return <article className="explanation" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <h3>{language === 'ar' ? 'العربية' : 'English'}</h3>
+    <p>{text.summary}</p><p>{text.constraints}</p>
+    <ul>{text.nextSteps.map((step, i) => <li key={i}>{step}</li>)}</ul>
+  </article>
+}
 
 export default function Report() {
-  const {data} = useStore(); if (!data) return null
-  const save = () => download(data.reportHtml, `gadded-${data.result.runId}.html`, 'text/html')
-  return <div className="space-y-5"><p className="original-evidence">{t('Original-language evidence (English).')}</p><div className="report-cover"><div className="report-mark"><FileText size={36}/></div><p className="eyebrow">{t("YOUR DECISION, DOCUMENTED")}</p><h2>{t("A complete picture.")}<br/>{t("Ready to take forward.")}</h2><p>{t("Technical sizing, financial ranges, site findings, regulatory evidence, and model versions — together in one self-contained report.")}</p><button className="button primary" onClick={save}><ArrowDownToLine size={16}/>{t("Download assessment · HTML")}</button><small>{t("Open in your browser and print to PDF if needed.")}</small></div><div className="two-col"><Panel title={t("Inside your assessment")} eyebrow={t("BUILT FROM THIS RUN")}><dl className="detail-list"><div><dt>{t("Project")}</dt><dd>{data.input.projectName}</dd></div><div><dt>{t("Feasibility")}</dt><dd><Badge status={data.result.status}/></dd></div><div><dt>{t("Recommended capacity")}</dt><dd>{number(data.result.technical.recommendedCapacityKw)} {t(" kWp")}</dd></div><div><dt>{t("Risk simulation")}</dt><dd>{number(data.result.risk.runCount)} {t(" runs")}</dd></div><div><dt>{t("Regulatory findings")}</dt><dd>{data.result.regulatoryFindings.length} {t(" with evidence details")}</dd></div><div><dt>{t("Generated")}</dt><dd>{new Date(data.generatedAt).toLocaleString(activeLocale, {timeZone: 'Africa/Cairo'})}</dd></div></dl></Panel><Panel title={t("Keep the structured evidence")} eyebrow={t("FOR YOUR TEAM")}><div className="json-export"><FileJson size={32}/><p>{t("Download the full JSON result, submitted inputs, chart aggregates, source assumptions, and model versions for review.")}</p><button className="button secondary" onClick={() => download(JSON.stringify(data,null,2), `gadded-${data.result.runId}.json`, 'application/json')}><ArrowDownToLine size={15}/>{t("Download JSON")}</button></div></Panel></div><Note><ShieldCheck size={14}/> {t(" Reports use the already-computed outputs of this run. Downloading does not rerun the analysis. Results are held in memory and reset on page reload.")}</Note></div>
+  const {data, metadata, explaining, requestExplanation} = useStore(); const {locale} = useLocale()
+  if (!data) return null
+  const languages = locale === 'ar-EG' ? ['ar', 'en'] as const : ['en', 'ar'] as const
+  return <div className="space-y-5">
+    <Panel title={t('AI explanation')} eyebrow={t('ARABIC AND ENGLISH')}>
+      {data.explanation ? <><div className="two-col">{languages.map(l => <Explanation key={l} language={l} text={data.explanation![l]}/>)}</div><p className="muted small">{t('Written by {model} from this assessment and its citations. It does not decide any number or status.', {model: data.explanation.model})}</p></>
+        : <><p>{t('Get a short summary, the cited regulatory conditions, and next steps in both languages.')}</p>
+          <button className="button primary" disabled={explaining || !metadata?.explanationAvailable} onClick={() => void requestExplanation()}><Sparkles size={15}/>{explaining ? t('Writing the explanation…') : t('Explain this assessment')}</button>
+          {!metadata?.explanationAvailable && <p className="muted small">{t('The AI explanation is not configured on this server.')}</p>}</>}
+    </Panel>
+    <div className="report-cover"><div className="report-mark"><FileText size={36}/></div><p className="eyebrow">{t("YOUR DECISION, DOCUMENTED")}</p><h2>{t("A complete picture.")}<br/>{t("Ready to take forward.")}</h2><p>{t("Technical sizing, financial ranges, site findings, regulatory evidence, and model versions — together in one self-contained report.")}</p><a className="button primary" href={reportUrl(data.assessmentId)} download><ArrowDownToLine size={16}/>{t("Download assessment · PDF")}</a><small>{t('The report is in English and is saved with this assessment.')}</small></div>
+    <Panel title={t("Inside your assessment")} eyebrow={t("BUILT FROM THIS RUN")}><dl className="detail-list"><div><dt>{t("Project")}</dt><dd>{data.input.projectName}</dd></div><div><dt>{t("Feasibility")}</dt><dd><Badge status={data.result.status}/></dd></div><div><dt>{t("Recommended capacity")}</dt><dd>{number(data.result.technical.recommendedCapacityKw)} {t(" kWp")}</dd></div><div><dt>{t("Risk simulation")}</dt><dd>{number(data.result.risk.runCount)} {t(" runs")}</dd></div><div><dt>{t("Regulatory findings")}</dt><dd>{data.result.regulatoryFindings.length} {t(" with evidence details")}</dd></div><div><dt>{t("Generated")}</dt><dd>{dateTime(data.generatedAt)}</dd></div></dl></Panel>
+    <Note warning><strong>{t("What to verify before investing")}</strong> {t("Obtain a structural roof survey, measured load study, grid-capacity confirmation, current authority guidance, EPC quotes, and financing approval. Regulatory material includes paraphrased summaries; some assumptions are market ranges or proxies. Synthetic training profiles are not measured Egyptian factory data.")}</Note>
+  </div>
 }
