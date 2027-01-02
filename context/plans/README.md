@@ -4,7 +4,7 @@ Use the [roadmap](roadmap.md) for sequencing and the [backlog](backlog.md) for u
 
 ## Active
 
-No implementation plan is currently open.
+- [First Docker release and CI/CD](active/2027-01-02-first-release.md)
 
 ## Completed
 

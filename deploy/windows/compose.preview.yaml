@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    environment:
+      POSTGRES_DB: gadded
+      POSTGRES_USER: gadded
+      POSTGRES_PASSWORD: ${GADDED_DB_PASSWORD:?missing database password}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gadded", "-d", "gadded"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+  api:
+    image: ${GADDED_API_IMAGE:?missing API image}
+    environment:
+      DATABASE_URL: postgresql://gadded:${GADDED_DB_PASSWORD:?missing database password}@db:5432/gadded
+      GADDED_COOKIE_SECURE: "true"
+    volumes:
+      - files:/home/gadded/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  frontend:
+    image: ${GADDED_FRONTEND_IMAGE:?missing frontend image}
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  database:
+  files:

@@ -1,7 +1,22 @@
 .venv/
 __pycache__/
 *.pyc
+# Local editor preferences and runtime credentials
+.vscode/settings.json
 .env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
 .ipynb_checkpoints/
 .pytest_cache/
 frontend/node_modules/

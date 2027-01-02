@@ -1,5 +1,7 @@
 # Deploying Gadded on Huawei Cloud
 
+For the first release on an existing Windows host, follow the [IIS preview guide](windows-preview.md). That route uses a local PostgreSQL container and a private file volume.
+
 [Project context](../context/README.md) · [Service verification](../context/services/huawei-cloud.md) · [Configuration](../context/services/environment.md)
 
 You create the paid resources in the Huawei Cloud console. The application needs one ECS

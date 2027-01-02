@@ -1,5 +1,17 @@
 # Project status
 
+## 2027-01-02 | Windows release candidate
+
+- Added a read-only [SSH check](../deploy/windows/deploy.ps1) before registry credentials are sent and expanded the [host setup guide](../docs/windows-preview.md). Local Windows PowerShell returned `gadded-ready` with Docker and rejected an unrelated command. Workflow YAML, Bash syntax, Compose configuration, bootstrap dry run and context checks passed. These checks did not exercise a real SSH connection or GitHub runner. Confirm the remote engine, network route and reboot behavior before rollout.
+
+- The [release plan](plans/active/2027-01-02-first-release.md) now uses [GitHub Actions](../.github/workflows/windows-release.yml), GHCR and a restricted SSH command for each successful main update. The [setup guide and diagram](../docs/windows-preview.md) cover one-time IIS configuration. This replaces the scheduled updater and archive delivery.
+- The initial Docker suite passed 137 tests and skipped three live provider tests. The revised Compose rehearsal used local application images from `31a6109a0096` and pinned PostgreSQL. CSV, secure cookie, isolation, restart, PDF and 28 bilingual render checks passed. Removed the disposable project.
+- Simulated the [receiver](../deploy/windows/deploy.ps1) with valid input, an older run, a bad digest and a failed pull. The IIS bootstrap ran in dry-run mode only. Live GitHub Actions, GHCR access, SSH connectivity, the deployment account's Docker access and public HTTPS remain unverified. No publication, server change or cloud spending occurred.
+
+## 2027-01-02 | Pre-push review
+
+- Updated [Git exclusions](../.gitignore) and both Docker build contexts ([API](../.dockerignore), [frontend](../frontend/.dockerignore)) to exclude local settings, environment files, key material, databases and logs. Git keeps environment templates available for review.
+
 ## 2027-01-01 | Context migration
 
 The team is preparing Gadded for the Huawei ICT Competition. The repository contains a working application design and local test suites. No live cloud verification is recorded.

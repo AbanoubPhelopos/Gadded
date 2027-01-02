@@ -1,0 +1,259 @@
+{
+  "layout": {
+    "width": 1210,
+    "height": 625
+  },
+  "nodes": {
+    "ci": {
+      "x": 40,
+      "y": 78,
+      "size": "l"
+    },
+    "release": {
+      "x": 338,
+      "y": 78,
+      "size": "l"
+    },
+    "task": {
+      "x": 650,
+      "y": 78,
+      "size": "l"
+    },
+    "compose": {
+      "x": 950,
+      "y": 78,
+      "size": "l"
+    },
+    "user": {
+      "x": 40,
+      "y": 307,
+      "size": "l"
+    },
+    "iis": {
+      "x": 338,
+      "y": 307,
+      "size": "l"
+    },
+    "nginx": {
+      "x": 650,
+      "y": 307,
+      "size": "l"
+    },
+    "api": {
+      "x": 950,
+      "y": 307,
+      "size": "l"
+    },
+    "db": {
+      "x": 650,
+      "y": 488,
+      "size": "l"
+    },
+    "files": {
+      "x": 950,
+      "y": 488,
+      "size": "l"
+    }
+  },
+  "nodeData": {
+    "ci": {
+      "name": "GitHub Actions",
+      "subtitle": "Every push to main",
+      "icon": "Code",
+      "color": "violet"
+    },
+    "release": {
+      "name": "GHCR",
+      "subtitle": "Tested API + web images",
+      "icon": "Package",
+      "color": "violet"
+    },
+    "task": {
+      "name": "Deploy job",
+      "subtitle": "SSH with pinned host key",
+      "icon": "Download",
+      "color": "violet"
+    },
+    "compose": {
+      "name": "Windows host",
+      "subtitle": "Pull digests and start",
+      "icon": "Layers",
+      "color": "violet"
+    },
+    "user": {
+      "name": "Browser",
+      "subtitle": "Gadded website",
+      "icon": "Globe",
+      "color": "blue"
+    },
+    "iis": {
+      "name": "IIS + ARR",
+      "subtitle": "TLS and URL Rewrite",
+      "icon": "Shield",
+      "color": "blue"
+    },
+    "nginx": {
+      "name": "Nginx + React",
+      "subtitle": "127.0.0.1:8090",
+      "icon": "Monitor",
+      "color": "blue"
+    },
+    "api": {
+      "name": "FastAPI",
+      "subtitle": "Private port 8000",
+      "icon": "Server",
+      "color": "blue"
+    },
+    "db": {
+      "name": "PostgreSQL 16",
+      "subtitle": "Accounts and runs",
+      "icon": "Database",
+      "color": "emerald"
+    },
+    "files": {
+      "name": "File volume",
+      "subtitle": "CSV, PDF and JSON",
+      "icon": "Folder",
+      "color": "emerald"
+    }
+  },
+  "connectors": [
+    {
+      "id": "ci-release",
+      "from": "ci",
+      "to": "release",
+      "style": "delivery",
+      "label": "publish",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "release-task",
+      "from": "release",
+      "to": "task",
+      "style": "delivery",
+      "label": "digests",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "task-compose",
+      "from": "task",
+      "to": "compose",
+      "style": "delivery",
+      "label": "SSH",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "user-iis",
+      "from": "user",
+      "to": "iis",
+      "style": "traffic",
+      "label": "HTTPS",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "iis-nginx",
+      "from": "iis",
+      "to": "nginx",
+      "style": "traffic",
+      "label": "proxy",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "nginx-api",
+      "from": "nginx",
+      "to": "api",
+      "style": "traffic",
+      "label": "/api/*",
+      "fromAnchor": "right",
+      "toAnchor": "left"
+    },
+    {
+      "id": "api-files",
+      "from": "api",
+      "to": "files",
+      "style": "storage",
+      "label": "files",
+      "fromAnchor": "bottom",
+      "toAnchor": "top"
+    },
+    {
+      "id": "api-db",
+      "from": "api",
+      "to": "db",
+      "style": "storage",
+      "label": "SQL",
+      "fromAnchor": "bottom",
+      "toAnchor": "top"
+    },
+    {
+      "id": "host-api",
+      "from": "compose",
+      "to": "api",
+      "fromAnchor": "bottom",
+      "toAnchor": "top",
+      "style": "delivery",
+      "label": "Compose"
+    }
+  ],
+  "connectorStyles": {
+    "delivery": {
+      "color": "violet",
+      "strokeWidth": 2
+    },
+    "traffic": {
+      "color": "blue",
+      "strokeWidth": 2
+    },
+    "storage": {
+      "color": "emerald",
+      "strokeWidth": 2
+    }
+  },
+  "groups": [
+    {
+      "id": "github",
+      "x": 10,
+      "y": 12,
+      "width": 574,
+      "height": 198,
+      "color": "violet",
+      "label": "01   MAIN  /  TEST AND PUBLISH",
+      "type": "rect"
+    },
+    {
+      "id": "windows",
+      "x": 620,
+      "y": 12,
+      "width": 580,
+      "height": 198,
+      "color": "violet",
+      "label": "02   ACTIONS TO WINDOWS  /  DEPLOY ON SUCCESS",
+      "type": "rect"
+    },
+    {
+      "id": "web",
+      "x": 10,
+      "y": 243,
+      "width": 574,
+      "height": 200,
+      "color": "blue",
+      "label": "03   REQUEST PATH  /  HTTPS 443",
+      "type": "rect"
+    },
+    {
+      "id": "runtime",
+      "x": 620,
+      "y": 243,
+      "width": 580,
+      "height": 370,
+      "color": "blue",
+      "label": "04   LINUX CONTAINERS",
+      "type": "rect"
+    }
+  ]
+}
